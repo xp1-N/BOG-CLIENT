@@ -30,11 +30,12 @@ jobs:
         run: unzip -o BOG-CLIENT-source.zip -d source
 
       - name: Build mod
-        run: gradle -p source/bog-client build --no-daemon
+        run: gradle -p source/BOG-CLIENT build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: BOG-CLIENT
-          path: source/bog-client/build/libs/*.jar
+          path: source/BOG-CLIENT/build/libs/*.jar
           if-no-files-found: error
+
