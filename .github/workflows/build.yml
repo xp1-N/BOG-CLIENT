@@ -1,4 +1,3 @@
-
 name: Build BOG CLIENT
 
 on:
@@ -28,8 +27,45 @@ jobs:
 
       - name: Extract source
         run: unzip -o BOG-CLIENT-source.zip -d source
+
       - name: Fix Fabric repositories
         run: sed -i 's/FAIL_ON_PROJECT_REPOS/PREFER_PROJECT/g' source/BOG-CLIENT/settings.gradle
+
+      - name: Replace crashing menu with safe renderer
+        run: |
+          cat > source/BOG-CLIENT/src/main/java/ro/bogclient/BogScreen.java <<'EOF'
+          package ro.bogclient;
+
+          import net.minecraft.client.gui.DrawContext;
+          import net.minecraft.client.gui.screen.Screen;
+          import net.minecraft.client.gui.widget.ButtonWidget;
+          import net.minecraft.text.Text;
+
+          public final class BogScreen extends Screen {
+              public BogScreen() {
+                  super(Text.literal("BOG CLIENT"));
+              }
+
+              @Override
+              protected void init() {
+                  addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
+                      .dimensions(width / 2 - 70, height / 2 + 34, 140, 20)
+                      .build());
+              }
+
+              @Override
+              public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+                  context.fill(0, 0, width, height, 0xD9100B18);
+                  context.fill(width / 2 - 115, height / 2 - 70, width / 2 + 115, height / 2 + 65, 0xEE1B1226);
+                  context.fill(width / 2 - 115, height / 2 - 70, width / 2 + 115, height / 2 - 67, 0xFFB56CFF);
+                  context.drawCenteredTextWithShadow(textRenderer, Text.literal("BOG CLIENT"), width / 2, height / 2 - 48, 0xFFB56CFF);
+                  context.drawCenteredTextWithShadow(textRenderer, Text.literal("Menu is running"), width / 2, height / 2 - 12, 0xFFFFFFFF);
+                  context.drawCenteredTextWithShadow(textRenderer, Text.literal("Right Shift  |  Close with ESC"), width / 2, height / 2 + 8, 0xFFB9A9C9);
+                  super.render(context, mouseX, mouseY, delta);
+              }
+          }
+          EOF
+
       - name: Build mod
         run: gradle -p source/BOG-CLIENT build --no-daemon
 
@@ -39,4 +75,3 @@ jobs:
           name: BOG-CLIENT
           path: source/BOG-CLIENT/build/libs/*.jar
           if-no-files-found: error
-
