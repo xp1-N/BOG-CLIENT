@@ -29,7 +29,7 @@ jobs:
       - name: Extract source
         run: unzip -o BOG-CLIENT-source.zip -d source
       - name: Fix Fabric repositories
-        run: sed -i 's/PREFER_SETTINGS/PREFER_PROJECT/g' source/BOG-CLIENT/settings.gradle
+        run: sed -i 's/FAIL_ON_PROJECT_REPOS/PREFER_PROJECT/g' source/BOG-CLIENT/settings.gradle
       - name: Build mod
         run: gradle -p source/BOG-CLIENT build --no-daemon
 
